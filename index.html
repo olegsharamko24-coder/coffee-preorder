@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Brew — Передзамовлення кави</title>
+  <style>
+    :root {
+      --bg: #120e0c;
+      --card: #1e1714;
+      --accent: #d99b66;
+      --accent-hover: #c5844d;
+      --text: #f7efe8;
+      --muted: #b5a599;
+      --border: #332722;
+      --ok: #2ecc71;
+      --warn: #f1c40f;
+      --err: #e74c3c;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app { max-width: 520px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .btn {
+      background: var(--accent);
+      color: #16100d;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .price { font-weight: 700; color: var(--accent); }
+    select, input {
+      width: 100%;
+      background: #140f0d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+    .cart-item { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .status-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+      word-break: break-word;
+    }
+    .status-ok { display: block; background: rgba(46, 204, 113, 0.15); border: 1px solid var(--ok); color: #bdf7d5; }
+    .status-err { display: block; background: rgba(231, 76, 60, 0.15); border: 1px solid var(--err); color: #ffd1cc; }
+    .status-warn { display: block; background: rgba(241, 196, 15, 0.15); border: 1px solid var(--warn); color: #fff1b8; }
+    .test-panel { display: none; }
+    .test-panel.open { display: block; }
+    a.direct-link { color: var(--accent); display: inline-block; margin-top: 8px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Daily Brew</h1>
+        <div class="sub">Передзамовлення · Бот Jeni Room</div>
+      </div>
+      <button class="btn-ghost" type="button" onclick="toggleTestPanel()">TG Тест</button>
+    </header>
+
+    <div id="testPanel" class="card test-panel">
+      <div style="font-weight: 600; margin-bottom: 6px;">Перевірка зв'язку з Telegram</div>
+      <div class="sub" style="margin-bottom: 10px;">Chat ID: 635120931</div>
+      <button class="btn" type="button" onclick="sendTelegramMessage('☕ ТЕСТОВИЙ СИГНАЛ — Daily Brew\nБот Jeni Room готовий приймати замовлення!')">
+        Надіслати тестове повідомлення зараз
+      </button>
+      <div id="testStatus" class="status-box"></div>
+      <a id="directTestLink" class="direct-link" target="_blank" rel="noopener" style="display:none;">
+        Відкрити пряме посилання відправки в новій вкладці ↗
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div style="font-weight: 600;">Американо</div>
+          <div class="sub">Класичний еспресо з гарячою водою</div>
+        </div>
+        <div class="price">55 грн</div>
+      </div>
+      <button class="btn" type="button" style="margin-top: 10px; width: 100%;" onclick="addToCart('Американо (S)', 55)">
+        Додати до кошика
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div style="font-weight: 600;">Капучино</div>
+          <div class="sub">Еспресо та ніжна молочна пінка</div>
+        </div>
+        <div class="price">70 грн</div>
+      </div>
+      <button class="btn" type="button" style="margin-top: 10px; width: 100%;" onclick="addToCart('Капучино (S)', 70)">
+        Додати до кошика
+      </button>
+    </div>
+
+    <div class="card">
+      <div style="font-weight: 600; margin-bottom: 8px;">Кошик</div>
+      <div id="cartItems"><div class="sub">Кошик порожній</div></div>
+      <div class="row" style="margin-top: 10px; font-weight: 700;">
+        <span>Разом:</span>
+        <span id="cartTotal">0 грн</span>
+      </div>
+
+      <label class="sub" for="guestName">Ім'я гостя</label>
+      <input id="guestName" type="text" placeholder="Наприклад, Олег" value="Олег" />
+
+      <label class="sub" for="guestPhone">Контактний телефон</label>
+      <input id="guestPhone" type="text" placeholder="+380..." value="+380508856813" />
+
+      <label class="sub" for="readyTime">Час готовності</label>
+      <select id="readyTime">
+        <option value="Якнайшвидше">Якнайшвидше</option>
+        <option value="За 10 хвилин">За 10 хвилин</option>
+        <option value="За 20 хвилин">За 20 хвилин</option>
+      </select>
+
+      <button class="btn" type="button" style="width: 100%;" onclick="submitOrder()">Замовити</button>
+      <div id="orderStatus" class="status-box"></div>
+    </div>
+  </div>
+
+  <script>
+    const BOT_TOKEN = "9241314896:AAHR_agRgNVF7CliwhYUB03nNO2Dw-ztjXg";
+    const CHAT_ID = "635120931";
+    let orderCounter = 104;
+    const cart = [];
+
+    function toggleTestPanel() {
+      document.getElementById("testPanel").classList.toggle("open");
+    }
+
+    function addToCart(name, price) {
+      const existing = cart.find(item => item.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name, price, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItems");
+      const totalEl = document.getElementById("cartTotal");
+      if (cart.length === 0) {
+        container.innerHTML = '<div class="sub">Кошик порожній</div>';
+        totalEl.textContent = "0 грн";
+        return;
+      }
+      let sum = 0;
+      container.innerHTML = cart.map(item => {
+        const lineSum = item.price * item.qty;
+        sum += lineSum;
+        return `<div class="cart-item"><span>${item.name} × ${item.qty}</span><span>${lineSum} грн</span></div>`;
+      }).join("");
+      totalEl.textContent = `${sum} грн`;
+    }
+
+    function buildTelegramUrl(text) {
+      const params = new URLSearchParams({
+        chat_id: CHAT_ID,
+        text: text
+      });
+      return `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?${params.toString()}`;
+    }
+
+    function showStatus(el, type, message) {
+      el.className = `status-box status-${type}`;
+      el.textContent = message;
+    }
+
+    async function sendTelegramMessage(text) {
+      const statusEl = document.getElementById("testStatus") || document.getElementById("orderStatus");
+      const directLink = document.getElementById("directTestLink");
+      const url = buildTelegramUrl(text);
+
+      if (directLink) {
+        directLink.href = url;
+        directLink.style.display = "inline-block";
+      }
+
+      showStatus(statusEl, "warn", "Відправляємо повідомлення в Telegram...");
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          showStatus(statusEl, "ok", "Успішно надіслано в Telegram (чат Jeni Room).");
+          return true;
+        } else {
+          showStatus(statusEl, "err", `Помилка Telegram API: ${data.description || res.status}`);
+          return false;
+        }
+      } catch (err) {
+        showStatus(
+          statusEl,
+          "err",
+          `Запит заблоковано або немає з'єднання (${err.message}). Скористайтеся прямим посиланням нижче або відкрийте сайт у звичайній вкладці браузера.`
+        );
+        return false;
+      }
+    }
+
+    async function submitOrder() {
+      const orderStatusEl = document.getElementById("orderStatus");
+      if (cart.length === 0) {
+        showStatus(orderStatusEl, "err", "Спочатку додайте хоча б один напій у кошик.");
+        return;
+      }
+
+      const name = document.getElementById("guestName").value.trim() || "Гість";
+      const phone = document.getElementById("guestPhone").value.trim() || "Не вказано";
+      const readyTime = document.getElementById("readyTime").value;
+      const total = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+
+      const itemsText = cart
+        .map((item, idx) => `${idx + 1}. ${item.name} x ${item.qty} — ${item.price * item.qty} грн`)
+        .join("\n");
+
+      const message = [
+        `☕ НОВЕ ПЕРЕДЗАМОВЛЕННЯ #${orderCounter}`,
+        `Заклад: Daily Brew`,
+        `👤 Гість: ${name} (${phone})`,
+        `⏰ Час готовності: ${readyTime}`,
+        ``,
+        `📋 Склад замовлення:`,
+        itemsText,
+        ``,
+        `💰 Разом: ${total} грн`,
+        `💳 Оплата: На касі при отриманні`
+      ].join("\n");
+
+      orderCounter += 1;
+      await sendTelegramMessage(message);
+    }
+  </script>
+</body>
+</html>
