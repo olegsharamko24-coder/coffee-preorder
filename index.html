@@ -1,283 +1,1058 @@
+```html
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Brew — Передзамовлення кави</title>
-  <style>
-    :root {
-      --bg: #120e0c;
-      --card: #1e1714;
-      --accent: #d99b66;
-      --accent-hover: #c5844d;
-      --text: #f7efe8;
-      --muted: #b5a599;
-      --border: #332722;
-      --ok: #2ecc71;
-      --warn: #f1c40f;
-      --err: #e74c3c;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .app { max-width: 520px; margin: 0 auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    h1 { margin: 0; font-size: 20px; }
-    .sub { font-size: 12px; color: var(--muted); }
-    .btn {
-      background: var(--accent);
-      color: #16100d;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { background: var(--accent-hover); }
-    .btn-ghost {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .price { font-weight: 700; color: var(--accent); }
-    select, input {
-      width: 100%;
-      background: #140f0d;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 6px;
-      margin-bottom: 10px;
-    }
-    .cart-item { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--border); }
-    .status-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      display: none;
-      word-break: break-word;
-    }
-    .status-ok { display: block; background: rgba(46, 204, 113, 0.15); border: 1px solid var(--ok); color: #bdf7d5; }
-    .status-err { display: block; background: rgba(231, 76, 60, 0.15); border: 1px solid var(--err); color: #ffd1cc; }
-    .status-warn { display: block; background: rgba(241, 196, 15, 0.15); border: 1px solid var(--warn); color: #fff1b8; }
-    .test-panel { display: none; }
-    .test-panel.open { display: block; }
-    a.direct-link { color: var(--accent); display: inline-block; margin-top: 8px; font-weight: 600; }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <header>
-      <div>
-        <h1>Daily Brew</h1>
-        <div class="sub">Передзамовлення · Бот Jeni Room</div>
-      </div>
-      <button class="btn-ghost" type="button" onclick="toggleTestPanel()">TG Тест</button>
-    </header>
-
-    <div id="testPanel" class="card test-panel">
-      <div style="font-weight: 600; margin-bottom: 6px;">Перевірка зв'язку з Telegram</div>
-      <div class="sub" style="margin-bottom: 10px;">Chat ID: 635120931</div>
-      <button class="btn" type="button" onclick="sendTelegramMessage('☕ ТЕСТОВИЙ СИГНАЛ — Daily Brew\nБот Jeni Room готовий приймати замовлення!')">
-        Надіслати тестове повідомлення зараз
-      </button>
-      <div id="testStatus" class="status-box"></div>
-      <a id="directTestLink" class="direct-link" target="_blank" rel="noopener" style="display:none;">
-        Відкрити пряме посилання відправки в новій вкладці ↗
-      </a>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div style="font-weight: 600;">Американо</div>
-          <div class="sub">Класичний еспресо з гарячою водою</div>
-        </div>
-        <div class="price">55 грн</div>
-      </div>
-      <button class="btn" type="button" style="margin-top: 10px; width: 100%;" onclick="addToCart('Американо (S)', 55)">
-        Додати до кошика
-      </button>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div style="font-weight: 600;">Капучино</div>
-          <div class="sub">Еспресо та ніжна молочна пінка</div>
-        </div>
-        <div class="price">70 грн</div>
-      </div>
-      <button class="btn" type="button" style="margin-top: 10px; width: 100%;" onclick="addToCart('Капучино (S)', 70)">
-        Додати до кошика
-      </button>
-    </div>
-
-    <div class="card">
-      <div style="font-weight: 600; margin-bottom: 8px;">Кошик</div>
-      <div id="cartItems"><div class="sub">Кошик порожній</div></div>
-      <div class="row" style="margin-top: 10px; font-weight: 700;">
-        <span>Разом:</span>
-        <span id="cartTotal">0 грн</span>
-      </div>
-
-      <label class="sub" for="guestName">Ім'я гостя</label>
-      <input id="guestName" type="text" placeholder="Наприклад, Олег" value="Олег" />
-
-      <label class="sub" for="guestPhone">Контактний телефон</label>
-      <input id="guestPhone" type="text" placeholder="+380..." value="+380508856813" />
-
-      <label class="sub" for="readyTime">Час готовності</label>
-      <select id="readyTime">
-        <option value="Якнайшвидше">Якнайшвидше</option>
-        <option value="За 10 хвилин">За 10 хвилин</option>
-        <option value="За 20 хвилин">За 20 хвилин</option>
-      </select>
-
-      <button class="btn" type="button" style="width: 100%;" onclick="submitOrder()">Замовити</button>
-      <div id="orderStatus" class="status-box"></div>
-    </div>
-  </div>
-
-  <script>
-    const BOT_TOKEN = "9241314896:AAHR_agRgNVF7CliwhYUB03nNO2Dw-ztjXg";
-    const CHAT_ID = "635120931";
-    let orderCounter = 104;
-    const cart = [];
-
-    function toggleTestPanel() {
-      document.getElementById("testPanel").classList.toggle("open");
-    }
-
-    function addToCart(name, price) {
-      const existing = cart.find(item => item.name === name);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ name, price, qty: 1 });
-      }
-      renderCart();
-    }
-
-    function renderCart() {
-      const container = document.getElementById("cartItems");
-      const totalEl = document.getElementById("cartTotal");
-      if (cart.length === 0) {
-        container.innerHTML = '<div class="sub">Кошик порожній</div>';
-        totalEl.textContent = "0 грн";
-        return;
-      }
-      let sum = 0;
-      container.innerHTML = cart.map(item => {
-        const lineSum = item.price * item.qty;
-        sum += lineSum;
-        return `<div class="cart-item"><span>${item.name} × ${item.qty}</span><span>${lineSum} грн</span></div>`;
-      }).join("");
-      totalEl.textContent = `${sum} грн`;
-    }
-
-    function buildTelegramUrl(text) {
-      const params = new URLSearchParams({
-        chat_id: CHAT_ID,
-        text: text
-      });
-      return `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?${params.toString()}`;
-    }
-
-    function showStatus(el, type, message) {
-      el.className = `status-box status-${type}`;
-      el.textContent = message;
-    }
-
-    async function sendTelegramMessage(text) {
-      const statusEl = document.getElementById("testStatus") || document.getElementById("orderStatus");
-      const directLink = document.getElementById("directTestLink");
-      const url = buildTelegramUrl(text);
-
-      if (directLink) {
-        directLink.href = url;
-        directLink.style.display = "inline-block";
-      }
-
-      showStatus(statusEl, "warn", "Відправляємо повідомлення в Telegram...");
-
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          showStatus(statusEl, "ok", "Успішно надіслано в Telegram (чат Jeni Room).");
-          return true;
-        } else {
-          showStatus(statusEl, "err", `Помилка Telegram API: ${data.description || res.status}`);
-          return false;
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Brew — Кава з собою без черги</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#FAF6F0',
+                            200: '#F2EAE0',
+                            300: '#E5D7C6',
+                        },
+                        espresso: {
+                            700: '#5C4334',
+                            800: '#3E2B20',
+                            900: '#2C1E16',
+                        },
+                        caramel: {
+                            500: '#C86D51',
+                            600: '#B55B40',
+                            100: '#F9EAE5',
+                        }
+                    }
+                }
+            }
         }
-      } catch (err) {
-        showStatus(
-          statusEl,
-          "err",
-          `Запит заблоковано або немає з'єднання (${err.message}). Скористайтеся прямим посиланням нижче або відкрийте сайт у звичайній вкладці браузера.`
-        );
-        return false;
-      }
-    }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-stone-200 text-espresso-900 font-sans antialiased selection:bg-caramel-500 selection:text-white min-h-screen flex flex-col items-center justify-center sm:py-6">
 
-    async function submitOrder() {
-      const orderStatusEl = document.getElementById("orderStatus");
-      if (cart.length === 0) {
-        showStatus(orderStatusEl, "err", "Спочатку додайте хоча б один напій у кошик.");
-        return;
-      }
+    <!-- Контейнер смартфона -->
+    <div id="app-shell" class="w-full sm:max-w-[420px] h-[100dvh] sm:h-[844px] bg-cream-100 sm:rounded-[38px] sm:shadow-2xl sm:border-[8px] sm:border-espresso-900 relative overflow-hidden flex flex-col">
+        
+        <!-- Верхня декоративна панель для десктопу -->
+        <div class="hidden sm:flex justify-center items-center pt-2 pb-1 bg-cream-100 shrink-0">
+            <div class="w-24 h-5 bg-espresso-900 rounded-full"></div>
+        </div>
 
-      const name = document.getElementById("guestName").value.trim() || "Гість";
-      const phone = document.getElementById("guestPhone").value.trim() || "Не вказано";
-      const readyTime = document.getElementById("readyTime").value;
-      const total = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+        <!-- ВЕРХНІЙ БЛОК (ХЕДЕР) -->
+        <header class="px-5 pt-4 pb-3 bg-cream-100/95 backdrop-blur-md z-20 shrink-0 border-b border-cream-200">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">☕</span>
+                        <h1 class="text-xl font-extrabold tracking-tight text-espresso-900">Daily Brew</h1>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-1">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        </span>
+                        <span class="text-xs font-medium text-emerald-700">Відкрито • Готуємо за 5–7 хв</span>
+                    </div>
+                    <p class="text-xs text-espresso-700 mt-0.5 flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 text-caramel-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        вул. Центральна, 14
+                    </p>
+                </div>
 
-      const itemsText = cart
-        .map((item, idx) => `${idx + 1}. ${item.name} x ${item.qty} — ${item.price * item.qty} грн`)
-        .join("\n");
+                <!-- Кнопка швидкого переходу в тест/адмін Telegram -->
+                <button onclick="openTelegramTestPanel()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 border border-sky-500/25 transition active:scale-95 text-xs font-semibold shrink-0" title="Перевірити підключення Telegram-бота">
+                    <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+                    <span>TG Тест</span>
+                    <span id="tg-header-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                </button>
+            </div>
 
-      const message = [
-        `☕ НОВЕ ПЕРЕДЗАМОВЛЕННЯ #${orderCounter}`,
-        `Заклад: Daily Brew`,
-        `👤 Гість: ${name} (${phone})`,
-        `⏰ Час готовності: ${readyTime}`,
-        ``,
-        `📋 Склад замовлення:`,
-        itemsText,
-        ``,
-        `💰 Разом: ${total} грн`,
-        `💳 Оплата: На касі при отриманні`
-      ].join("\n");
+            <!-- ВКЛАДКИ КАТЕГОРІЙ МЕНЮ -->
+            <nav id="category-tabs" class="flex gap-2 overflow-x-auto no-scrollbar mt-3.5 pb-0.5">
+                <!-- Генерується через JS -->
+            </nav>
+        </header>
 
-      orderCounter += 1;
-      await sendTelegramMessage(message);
-    }
-  </script>
+        <!-- ОСНОВНИЙ КОНТЕНТ: СПИСОК ТОВАРІВ -->
+        <main id="menu-container" class="flex-1 overflow-y-auto px-5 pt-4 pb-28 space-y-3.5">
+            <!-- Картки товарів генеруються через JS -->
+        </main>
+
+        <!-- ПЛАВАЮЧА НИЖНЯ ПАНЕЛЬ КОШИКА -->
+        <div id="floating-cart-bar" class="hidden absolute bottom-5 left-5 right-5 z-30 animate-slide-up">
+            <button onclick="openCheckoutModal()" class="w-full bg-espresso-900 hover:bg-espresso-800 text-cream-50 p-4 rounded-2xl shadow-xl shadow-espresso-900/20 flex items-center justify-between transition active:scale-[0.98]">
+                <div class="flex items-center gap-3">
+                    <span id="cart-count-badge" class="bg-caramel-500 text-white text-xs font-bold w-7 h-7 rounded-xl flex items-center justify-center">0</span>
+                    <span class="font-semibold text-sm">Оформити замовлення</span>
+                </div>
+                <span id="cart-total-bar" class="font-bold text-base text-cream-100">0 грн</span>
+            </button>
+        </div>
+
+        <!-- МОДАЛЬНЕ ВІКНО КАСТОМІЗАЦІЇ НАПОЮ -->
+        <div id="customize-modal" class="hidden absolute inset-0 z-40 bg-espresso-900/50 backdrop-blur-xs flex flex-col justify-end animate-fade-in">
+            <div class="bg-cream-50 rounded-t-3xl p-5 max-h-[90%] overflow-y-auto shadow-2xl animate-slide-up">
+                <div class="flex items-start justify-between gap-3 pb-4 border-b border-cream-200">
+                    <div class="flex items-center gap-3">
+                        <div id="modal-item-emoji" class="w-14 h-14 rounded-2xl bg-cream-200/70 flex items-center justify-center text-3xl shrink-0">☕</div>
+                        <div>
+                            <h2 id="modal-item-name" class="text-lg font-bold text-espresso-900">Лате</h2>
+                            <p id="modal-item-desc" class="text-xs text-espresso-700 mt-0.5 leading-relaxed">Ніжний кавово-молочний напій</p>
+                        </div>
+                    </div>
+                    <button onclick="closeCustomizeModal()" class="p-2 rounded-full bg-cream-200/80 text-espresso-800 hover:bg-cream-300 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Опції кастомізації напоїв -->
+                <div id="drink-options" class="space-y-5 my-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-espresso-700 mb-2">Об'єм</label>
+                        <div id="size-options" class="grid grid-cols-3 gap-2"></div>
+                    </div>
+                    <div id="milk-section">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-espresso-700 mb-2">Молоко</label>
+                        <div id="milk-options" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-espresso-700 mb-2">Сироп</label>
+                        <div id="syrup-options" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- Для випічки: кількість -->
+                <div id="pastry-options" class="hidden my-6 flex items-center justify-between bg-cream-100 p-4 rounded-2xl border border-cream-200">
+                    <span class="font-semibold text-sm text-espresso-900">Кількість</span>
+                    <div class="flex items-center gap-4">
+                        <button onclick="changeModalQty(-1)" class="w-9 h-9 rounded-xl bg-white border border-cream-300 flex items-center justify-center font-bold text-lg active:scale-95">−</button>
+                        <span id="modal-qty-val" class="font-bold text-base w-4 text-center">1</span>
+                        <button onclick="changeModalQty(1)" class="w-9 h-9 rounded-xl bg-white border border-cream-300 flex items-center justify-center font-bold text-lg active:scale-95">+</button>
+                    </div>
+                </div>
+
+                <button onclick="addCustomizedToCart()" class="w-full py-4 px-5 rounded-2xl bg-caramel-500 hover:bg-caramel-600 text-white font-bold text-base shadow-lg shadow-caramel-500/30 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span>Додати в кошик</span>
+                    <span>•</span>
+                    <span id="modal-total-price">75 грн</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ЕКРАН ОФОРМЛЕННЯ ЗАМОВЛЕННЯ (CHECKOUT) -->
+        <div id="checkout-modal" class="hidden absolute inset-0 z-40 bg-cream-100 flex flex-col animate-slide-up">
+            <div class="px-5 py-4 bg-cream-100 border-b border-cream-200 flex items-center justify-between shrink-0">
+                <button onclick="closeCheckoutModal()" class="p-2 -ml-2 rounded-xl hover:bg-cream-200 text-espresso-900 flex items-center gap-1 text-sm font-semibold">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    Меню
+                </button>
+                <h2 class="font-bold text-base text-espresso-900">Оформлення</h2>
+                <button onclick="clearCart()" class="text-xs font-medium text-espresso-700 hover:text-red-600">Очистити</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+                <!-- Список товарів у кошику -->
+                <div id="checkout-items-list" class="space-y-2.5"></div>
+
+                <!-- Дані гостя -->
+                <div class="bg-white p-4 rounded-2xl shadow-xs border border-cream-200 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-espresso-700">Контакти гостя</h3>
+                    <div>
+                        <label class="block text-xs font-medium text-espresso-800 mb-1">Ваше ім'я *</label>
+                        <input type="text" id="guest-name" placeholder="Наприклад, Олексій" value="Олексій" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm text-espresso-900 focus:outline-none focus:border-caramel-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-espresso-800 mb-1">Телефон або @Telegram *</label>
+                        <input type="text" id="guest-contact" placeholder="+380... або @username" value="@oleksii_k" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm text-espresso-900 focus:outline-none focus:border-caramel-500">
+                    </div>
+                </div>
+
+                <!-- Час готовності -->
+                <div class="bg-white p-4 rounded-2xl shadow-xs border border-cream-200">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-espresso-700 mb-2.5">Час готовності</h3>
+                    <div id="pickup-time-options" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- Спосіб оплати -->
+                <div class="bg-white p-4 rounded-2xl shadow-xs border border-cream-200">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-espresso-700 mb-2.5">Оплата</h3>
+                    <div id="payment-options" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- БЛОК ДІАГНОСТИКИ ТА ТЕСТУ TELEGRAM ПРЯМО НА ЕКРАНІ ОФОРМЛЕННЯ -->
+                <div class="bg-sky-50/90 p-4 rounded-2xl border border-sky-200 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-sky-900">Перевірка бота Jeni Room</div>
+                            <div class="text-[11px] text-sky-700">Chat ID: <span class="font-mono font-semibold">635120931</span></div>
+                        </div>
+                        <button type="button" onclick="sendTestTelegramMessage()" id="btn-test-tg" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition active:scale-95 shrink-0">
+                            Тест зв'язку з Telegram
+                        </button>
+                    </div>
+
+                    <!-- Контейнер діагностичного статусу -->
+                    <div id="tg-diagnostic-box" class="hidden rounded-xl p-3 text-xs space-y-2 border">
+                        <div id="tg-diagnostic-status" class="font-bold"></div>
+                        <div id="tg-diagnostic-detail" class="text-[11px] leading-relaxed break-words font-mono"></div>
+                        <a id="tg-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 transition">
+                            <span>Відкрити пряме посилання відправки в новій вкладці ↗</span>
+                        </a>
+                    </div>
+                </div>
+
+                <p id="checkout-error" class="hidden text-xs font-medium text-red-600 bg-red-50 p-3 rounded-xl border border-red-200"></p>
+            </div>
+
+            <!-- Нижня кнопка підтвердження -->
+            <div class="p-5 bg-cream-100 border-t border-cream-200 shrink-0 space-y-2">
+                <button onclick="submitOrder()" id="btn-submit-order" class="w-full py-4 px-5 rounded-2xl bg-caramel-500 hover:bg-caramel-600 text-white font-bold text-base shadow-lg shadow-caramel-500/30 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span>Замовити за <span id="checkout-submit-total">0</span> грн</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ЕКРАН ПІДТВЕРДЖЕННЯ ЗАМОВЛЕННЯ + РЕАЛЬНИЙ СТАТУС TELEGRAM + СИМУЛЯЦІЯ БАРИСТА -->
+        <div id="success-screen" class="hidden absolute inset-0 z-50 bg-cream-100 flex flex-col overflow-y-auto animate-fade-in">
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                <!-- Блок статусу гостя -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-cream-200 text-center">
+                    <div id="guest-status-icon" class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">✅</div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-cream-200 text-espresso-900 text-xs font-bold mb-1">Замовлення <span id="order-number-display">#104</span></span>
+                    <h2 id="guest-status-title" class="text-xl font-extrabold text-espresso-900">Замовлення передано!</h2>
+                    <p id="guest-status-subtitle" class="text-xs text-espresso-700 mt-1">Очікуємо підтвердження від бариста</p>
+
+                    <!-- Таймер -->
+                    <div class="mt-4 py-3 px-4 rounded-2xl bg-cream-100 border border-cream-200 flex items-center justify-between">
+                        <span class="text-xs font-medium text-espresso-700">Орієнтовна готовність:</span>
+                        <span id="countdown-timer" class="text-lg font-extrabold text-caramel-600 font-mono">07:00</span>
+                    </div>
+                </div>
+
+                <!-- БЛОК РЕАЛЬНОГО СТАТУСУ ВІДПРАВКИ В TELEGRAM API -->
+                <div id="success-tg-report" class="rounded-2xl p-3.5 border text-xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold" id="success-tg-title">Статус Telegram Bot API</span>
+                        <span class="text-[10px] font-mono opacity-75">Chat: 635120931</span>
+                    </div>
+                    <p id="success-tg-desc" class="text-[11px] leading-relaxed break-words"></p>
+                    <a id="success-tg-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 text-white text-[11px] font-bold hover:bg-sky-700 transition">
+                        <span>Відкрити пряме посилання відправки в новій вкладці ↗</span>
+                    </a>
+                </div>
+
+                <!-- ІНТЕРАКТИВНЕ ВІКНО ПЕРЕГЛЯДУ ПОВІДОМЛЕННЯ ТА СИМУЛЯЦІЇ БАРИСТА -->
+                <div class="rounded-3xl overflow-hidden shadow-md border border-slate-300 bg-[#E7EBF0] flex flex-col">
+                    <div class="bg-[#517DA2] text-white px-4 py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs">JR</div>
+                            <div>
+                                <div class="text-xs font-bold leading-tight">Jeni Room • Чат бариста</div>
+                                <div class="text-[10px] text-sky-100">Текст повідомлення в Telegram</div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-medium">Прев'ю</span>
+                    </div>
+
+                    <div class="p-3.5 space-y-2.5">
+                        <div class="bg-white rounded-2xl rounded-tl-xs p-3.5 shadow-xs text-xs text-slate-800 space-y-1.5 border border-slate-200/80">
+                            <div id="tg-message-content" class="whitespace-pre-line leading-relaxed font-normal"></div>
+                            <div class="text-[10px] text-slate-400 text-right pt-1" id="tg-message-time">19:25</div>
+                        </div>
+
+                        <!-- Кнопки симуляції реакції бариста -->
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="baristaAction('accepted')" id="btn-barista-accept" class="py-2 px-2.5 rounded-xl bg-[#517DA2]/90 hover:bg-[#517DA2] text-white text-xs font-semibold text-center transition active:scale-95 shadow-xs">
+                                👨‍🍳 Прийняти в роботу
+                            </button>
+                            <button onclick="baristaAction('ready')" id="btn-barista-ready" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold text-center transition active:scale-95 shadow-xs">
+                                🔔 Готово до видачі
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопка повернення в меню -->
+                <button onclick="resetToMenu()" class="w-full py-3.5 rounded-2xl bg-espresso-900 hover:bg-espresso-800 text-cream-50 font-semibold text-sm transition active:scale-[0.98]">
+                    Зробити ще одне замовлення
+                </button>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНЕ ВІКНО ШВИДКОГО ТЕСТУ TELEGRAM (З ХЕДЕРА) -->
+        <div id="quick-tg-modal" class="hidden absolute inset-0 z-50 bg-espresso-900/50 backdrop-blur-xs flex flex-col justify-end animate-fade-in">
+            <div class="bg-cream-50 rounded-t-3xl p-5 shadow-2xl space-y-4 animate-slide-up">
+                <div class="flex items-center justify-between border-b border-cream-200 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl">🤖</div>
+                        <div>
+                            <h3 class="font-bold text-sm text-espresso-900">Діагностика Telegram-бота</h3>
+                            <p class="text-xs text-espresso-700">Бот: Jeni Room • ID: 635120931</p>
+                        </div>
+                    </div>
+                    <button onclick="closeTelegramTestPanel()" class="p-2 rounded-full bg-cream-200 text-espresso-900">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <p class="text-xs text-espresso-700 leading-relaxed">
+                    Натисніть кнопку нижче, щоб відправити тестове повідомлення у ваш Telegram і перевірити, чи не блокує браузер вихідні запити з вікна Preview.
+                </p>
+
+                <button onclick="runQuickHeaderTest()" id="btn-quick-header-test" class="w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+                    Надіслати тестове повідомлення зараз
+                </button>
+
+                <div id="quick-tg-result" class="hidden rounded-2xl p-3.5 text-xs space-y-2 border">
+                    <div id="quick-tg-result-title" class="font-bold"></div>
+                    <div id="quick-tg-result-body" class="text-[11px] font-mono break-words leading-relaxed"></div>
+                    <a id="quick-tg-result-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-semibold">
+                        <span>Відкрити пряме посилання відправки в новій вкладці ↗</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- КОНФІГУРАЦІЯ TELEGRAM BOT API ---
+        const TG_BOT_TOKEN = '9241314896:AAHR_agRgNVF7CliwhYUB03nNO2Dw-ztjXg';
+        const TG_CHAT_ID = '635120931';
+        const TG_API_BASE = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`;
+
+        // --- ДАНІ МЕНЮ КАВ'ЯРНІ ---
+        const MENU_DATA = [
+            // Класика
+            { id: 'espresso', category: 'Класика', name: 'Еспресо', desc: 'Насичений класичний шот зі 100% арабіки Бразилія Можіана', price: 45, emoji: '☕', isDrink: true, hasMilk: false },
+            { id: 'americano', category: 'Класика', name: 'Американо', desc: 'Подвійний еспресо з гарячою фільтрованою водою', price: 55, emoji: '🫖', isDrink: true, hasMilk: false },
+            { id: 'cappuccino', category: 'Класика', name: 'Капучино', desc: 'Ідеальний баланс еспресо та ніжної молочної пінки', price: 70, emoji: '🤎', isDrink: true, hasMilk: true },
+            { id: 'latte', category: 'Класика', name: 'Лате', desc: 'М’який вершковий смак із делікатною кавовою ноткою', price: 75, emoji: '🥛', isDrink: true, hasMilk: true },
+            { id: 'flatwhite', category: 'Класика', name: 'Флет-вайт', desc: 'Подвійний ристрето та шовковисте глянцеве молоко', price: 80, emoji: '✨', isDrink: true, hasMilk: true },
+
+            // Авторська кава
+            { id: 'raf-caramel', category: 'Авторська кава', name: 'Раф Солона Карамель', desc: 'Збитий вершковий напій з домашньою солоною карамеллю', price: 95, emoji: '🍮', isDrink: true, hasMilk: true },
+            { id: 'lavender-latte', category: 'Авторська кава', name: 'Лавандовий Лате', desc: 'Ніжний лате з натуральним екстрактом гірської лаванди', price: 90, emoji: '🪻', isDrink: true, hasMilk: true },
+            { id: 'capuorange', category: 'Авторська кава', name: 'Капуоранж', desc: 'Свіжовичавлений апельсиновий фреш, карамель та еспресо', price: 95, emoji: '🍊', isDrink: true, hasMilk: false },
+
+            // Холодні напої
+            { id: 'ice-latte', category: 'Холодні напої', name: 'Айс Лате', desc: 'Охолоджене молоко, лід та порція ароматного еспресо', price: 80, emoji: '🧊', isDrink: true, hasMilk: true },
+            { id: 'espresso-tonic', category: 'Холодні напої', name: 'Еспресо-тонік', desc: 'Освіжаючий мікс крафтового тоніка, льоду та еспресо з лаймом', price: 85, emoji: '🍋', isDrink: true, hasMilk: false },
+            { id: 'matcha-tonic', category: 'Холодні напої', name: 'Матча-тонік', desc: 'Церемоніальний японський чай матча на тоніку з льодом', price: 95, emoji: '🍵', isDrink: true, hasMilk: false },
+
+            // Випічка
+            { id: 'croissant-classic', category: 'Випічка', name: 'Круасан класичний', desc: 'Хрусткий французький круасан на вершковому маслі 82.5%', price: 65, emoji: '🥐', isDrink: false, hasMilk: false },
+            { id: 'croissant-almond', category: 'Випічка', name: 'Круасан з мигдалем', desc: 'Запечений з мигдальним франжипаном та пелюстками мигдалю', price: 85, emoji: '🥜', isDrink: false, hasMilk: false },
+            { id: 'cheesecake-lviv', category: 'Випічка', name: 'Сирник львівський', desc: 'Ніжний домашній сирник у шоколадній глазурі з цедрою', price: 90, emoji: '🍰', isDrink: false, hasMilk: false }
+        ];
+
+        const CATEGORIES = ['Класика', 'Авторська кава', 'Холодні напої', 'Випічка'];
+
+        const SIZES = [
+            { id: 'S', label: 'S • 250 мл', priceAdd: 0 },
+            { id: 'M', label: 'M • 350 мл', priceAdd: 10 },
+            { id: 'L', label: 'L • 450 мл', priceAdd: 20 }
+        ];
+
+        const MILKS = [
+            { id: 'regular', label: 'Звичайне', priceAdd: 0 },
+            { id: 'lactose-free', label: 'Безлактозне', priceAdd: 20 },
+            { id: 'oat', label: 'Вівсяне', priceAdd: 20 },
+            { id: 'almond', label: 'Мигдальне', priceAdd: 20 }
+        ];
+
+        const SYRUPS = [
+            { id: 'none', label: 'Без сиропу', priceAdd: 0 },
+            { id: 'vanilla', label: 'Ваніль', priceAdd: 15 },
+            { id: 'caramel', label: 'Солона карамель', priceAdd: 15 }
+        ];
+
+        const PICKUP_TIMES = ['Якнайшвидше', 'Через 10 хв', 'Через 15 хв', 'Через 20 хв'];
+        const PAYMENT_METHODS = ['На касі при отриманні', 'Карткою на місці'];
+
+        // --- СТАН ДОДАТКУ ---
+        let activeCategory = 'Класика';
+        let cart = [];
+        let currentModalItem = null;
+        let modalSelection = {
+            size: SIZES[0],
+            milk: MILKS[0],
+            syrup: SYRUPS[0],
+            qty: 1
+        };
+        let selectedTime = PICKUP_TIMES[0];
+        let selectedPayment = PAYMENT_METHODS[0];
+        let orderCounter = 104;
+        let timerInterval = null;
+
+        // --- ІНІЦІАЛІЗАЦІЯ ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderMenu();
+            renderCheckoutOptions();
+        });
+
+        // --- УНІВЕРСАЛЬНА ФУНКЦІЯ ВІДПРАВКИ В TELEGRAM З РЕЗЕРВНИМ МЕХАНІЗМОМ ---
+        async function sendMessageToTelegram(plainTextMessage) {
+            const encodedText = encodeURIComponent(plainTextMessage);
+            const directGetUrl = `${TG_API_BASE}?chat_id=${TG_CHAT_ID}&text=${encodedText}`;
+
+            // Спроба 1: Стандартний POST-запит до Telegram Bot API
+            try {
+                const response = await fetch(TG_API_BASE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        chat_id: TG_CHAT_ID,
+                        text: plainTextMessage
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.ok) {
+                    return {
+                        success: true,
+                        mode: 'post-ok',
+                        title: '✅ Повідомлення успішно доставлено в Telegram!',
+                        detail: `Telegram API підтвердив отримання (message_id: ${data.result?.message_id || 'OK'}). Перевірте чат із ботом Jeni Room.`,
+                        directUrl: directGetUrl
+                    };
+                } else {
+                    // Telegram API відповів, але повернув помилку (наприклад, chat not found або Unauthorized)
+                    return {
+                        success: false,
+                        mode: 'api-error',
+                        title: `⚠️ Помилка Telegram API (${data.error_code || response.status})`,
+                        detail: `Відповідь сервера: ${data.description || 'Невідома помилка API'}. Переконайтеся, що ви натиснули /start у боті Jeni Room.`,
+                        directUrl: directGetUrl
+                    };
+                }
+            } catch (postError) {
+                // Спроба 2: Резервний запит у режимі no-cors / Image ping (якщо iframe блокує читання CORS-відповіді)
+                try {
+                    await fetch(directGetUrl, { mode: 'no-cors' });
+                    // Додатково дублюємо через Image beacon для максимальної сумісності з мобільними WebView
+                    const pingImg = new Image();
+                    pingImg.src = directGetUrl;
+
+                    return {
+                        success: true,
+                        mode: 'no-cors-fallback',
+                        title: '📨 Запит відправлено через резервний канал (no-cors)',
+                        detail: `Прямий POST заблоковано політикою iframe (${postError.message}), тому спрацював резервний GET-запит. Якщо повідомлення не з'явилося в Telegram за 3 секунди — натисніть кнопку нижче.`,
+                        directUrl: directGetUrl
+                    };
+                } catch (fallbackError) {
+                    return {
+                        success: false,
+                        mode: 'blocked',
+                        title: '🚫 Браузер заблокував мережевий запит із Preview',
+                        detail: `Помилка мережі: ${postError.message}. Це відбувається через сувору пісочницю (sandbox) вбудованого прев'ю. Натисніть кнопку нижче, щоб відправити запит напряму.`,
+                        directUrl: directGetUrl
+                    };
+                }
+            }
+        }
+
+        // --- ТЕСТ ЗВ'ЯЗКУ НА ЕКРАНІ ОФОРМЛЕННЯ ---
+        async function sendTestTelegramMessage() {
+            const btn = document.getElementById('btn-test-tg');
+            const box = document.getElementById('tg-diagnostic-box');
+            const statusEl = document.getElementById('tg-diagnostic-status');
+            const detailEl = document.getElementById('tg-diagnostic-detail');
+            const linkEl = document.getElementById('tg-fallback-link');
+
+            btn.disabled = true;
+            btn.textContent = 'Відправка...';
+
+            const nowStr = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const testText = `🔔 ТЕСТ ЗВ'ЯЗКУ — Daily Brew\n✅ Бот Jeni Room підключено!\n🕒 Час перевірки: ${nowStr}\n📍 Заклад: Daily Brew (вул. Центральна, 14)`;
+
+            const result = await sendMessageToTelegram(testText);
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-red-50', 'border-red-200', 'text-red-900');
+
+            if (result.mode === 'post-ok') {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+            } else if (result.mode === 'no-cors-fallback') {
+                box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+            } else {
+                box.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+            }
+
+            statusEl.textContent = result.title;
+            detailEl.textContent = result.detail;
+            linkEl.href = result.directUrl;
+            linkEl.classList.remove('hidden');
+
+            btn.disabled = false;
+            btn.textContent = "Тест зв'язку з Telegram";
+        }
+
+        // --- ШВИДКА ПАНЕЛЬ ТЕСТУ З ХЕДЕРА ---
+        function openTelegramTestPanel() {
+            document.getElementById('quick-tg-modal').classList.remove('hidden');
+        }
+
+        function closeTelegramTestPanel() {
+            document.getElementById('quick-tg-modal').classList.add('hidden');
+        }
+
+        async function runQuickHeaderTest() {
+            const btn = document.getElementById('btn-quick-header-test');
+            const resBox = document.getElementById('quick-tg-result');
+            const titleEl = document.getElementById('quick-tg-result-title');
+            const bodyEl = document.getElementById('quick-tg-result-body');
+            const linkEl = document.getElementById('quick-tg-result-link');
+
+            btn.disabled = true;
+            btn.textContent = 'Надсилаємо запит до Telegram...';
+
+            const nowStr = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const testText = `☕ ТЕСТОВИЙ СИГНАЛ — Daily Brew\nБот Jeni Room готовий приймати замовлення!\nЧас: ${nowStr}`;
+
+            const result = await sendMessageToTelegram(testText);
+
+            resBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-red-50', 'border-red-200', 'text-red-900');
+
+            if (result.mode === 'post-ok') {
+                resBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+            } else if (result.mode === 'no-cors-fallback') {
+                resBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+            } else {
+                resBox.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+            }
+
+            titleEl.textContent = result.title;
+            bodyEl.textContent = result.detail;
+            linkEl.href = result.directUrl;
+            linkEl.classList.remove('hidden');
+
+            btn.disabled = false;
+            btn.textContent = 'Надіслати тестове повідомлення зараз';
+        }
+
+        // --- РЕНДЕР КАТЕГОРІЙ ---
+        function renderCategories() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat === activeCategory;
+                return `
+                    <button onclick="selectCategory('${cat}')" 
+                        class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                            isActive 
+                            ? 'bg-espresso-900 text-cream-50 shadow-sm' 
+                            : 'bg-cream-200/70 text-espresso-800 hover:bg-cream-200'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(category) {
+            activeCategory = category;
+            renderCategories();
+            renderMenu();
+        }
+
+        // --- РЕНДЕР КАРТОК МЕНЮ ---
+        function renderMenu() {
+            const container = document.getElementById('menu-container');
+            const filtered = MENU_DATA.filter(item => item.category === activeCategory);
+
+            container.innerHTML = filtered.map(item => `
+                <div onclick="openItemModal('${item.id}')" class="bg-white p-3.5 rounded-2xl shadow-xs border border-cream-200/80 flex items-center gap-3.5 cursor-pointer hover:border-caramel-500/40 transition active:scale-[0.99]">
+                    <div class="w-16 h-16 rounded-2xl bg-cream-100 flex items-center justify-center text-3xl shrink-0">
+                        ${item.emoji}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-sm text-espresso-900 truncate">${item.name}</h3>
+                        <p class="text-xs text-espresso-700 line-clamp-2 mt-0.5 leading-snug">${item.desc}</p>
+                        <div class="flex items-center justify-between mt-2.5">
+                            <span class="font-extrabold text-sm text-espresso-900">${item.price} грн</span>
+                            <button onclick="event.stopPropagation(); quickAddOrOpen('${item.id}')" class="px-3 py-1.5 rounded-xl bg-caramel-100 hover:bg-caramel-500 text-caramel-600 hover:text-white font-bold text-xs transition">
+                                + Додати
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function quickAddOrOpen(itemId) {
+            const item = MENU_DATA.find(i => i.id === itemId);
+            if (!item.isDrink) {
+                addToCartObject({
+                    cartId: `${item.id}-default`,
+                    item: item,
+                    size: null,
+                    milk: null,
+                    syrup: null,
+                    unitPrice: item.price,
+                    qty: 1
+                });
+            } else {
+                openItemModal(itemId);
+            }
+        }
+
+        // --- МОДАЛКА КАСТОМІЗАЦІЇ ---
+        function openItemModal(itemId) {
+            const item = MENU_DATA.find(i => i.id === itemId);
+            if (!item) return;
+
+            currentModalItem = item;
+            modalSelection = {
+                size: SIZES[0],
+                milk: MILKS[0],
+                syrup: SYRUPS[0],
+                qty: 1
+            };
+
+            document.getElementById('modal-item-emoji').textContent = item.emoji;
+            document.getElementById('modal-item-name').textContent = item.name;
+            document.getElementById('modal-item-desc').textContent = item.desc;
+
+            const drinkOpts = document.getElementById('drink-options');
+            const pastryOpts = document.getElementById('pastry-options');
+            const milkSec = document.getElementById('milk-section');
+
+            if (item.isDrink) {
+                drinkOpts.classList.remove('hidden');
+                pastryOpts.classList.add('hidden');
+                milkSec.style.display = item.hasMilk ? 'block' : 'none';
+                renderCustomizationButtons();
+            } else {
+                drinkOpts.classList.add('hidden');
+                pastryOpts.classList.remove('hidden');
+                document.getElementById('modal-qty-val').textContent = '1';
+            }
+
+            updateModalPrice();
+            document.getElementById('customize-modal').classList.remove('hidden');
+        }
+
+        function closeCustomizeModal() {
+            document.getElementById('customize-modal').classList.add('hidden');
+            currentModalItem = null;
+        }
+
+        function renderCustomizationButtons() {
+            document.getElementById('size-options').innerHTML = SIZES.map(s => {
+                const active = modalSelection.size.id === s.id;
+                return `
+                    <button onclick="selectOption('size', '${s.id}')" class="p-2.5 rounded-xl border text-center transition ${
+                        active ? 'bg-caramel-500 text-white border-caramel-500 font-bold shadow-xs' : 'bg-white text-espresso-900 border-cream-300 hover:bg-cream-100'
+                    }">
+                        <div class="text-xs">${s.label}</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">${s.priceAdd > 0 ? `+${s.priceAdd} грн` : 'Базова'}</div>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('milk-options').innerHTML = MILKS.map(m => {
+                const active = modalSelection.milk.id === m.id;
+                return `
+                    <button onclick="selectOption('milk', '${m.id}')" class="p-2.5 rounded-xl border text-left transition flex items-center justify-between ${
+                        active ? 'bg-caramel-500 text-white border-caramel-500 font-bold shadow-xs' : 'bg-white text-espresso-900 border-cream-300 hover:bg-cream-100'
+                    }">
+                        <span class="text-xs">${m.label}</span>
+                        <span class="text-[11px] opacity-85">${m.priceAdd > 0 ? `+${m.priceAdd} грн` : '0 грн'}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('syrup-options').innerHTML = SYRUPS.map(sy => {
+                const active = modalSelection.syrup.id === sy.id;
+                return `
+                    <button onclick="selectOption('syrup', '${sy.id}')" class="p-2.5 rounded-xl border text-left transition flex items-center justify-between ${
+                        active ? 'bg-caramel-500 text-white border-caramel-500 font-bold shadow-xs' : 'bg-white text-espresso-900 border-cream-300 hover:bg-cream-100'
+                    }">
+                        <span class="text-xs">${sy.label}</span>
+                        <span class="text-[11px] opacity-85">${sy.priceAdd > 0 ? `+${sy.priceAdd} грн` : '0 грн'}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectOption(type, id) {
+            if (type === 'size') modalSelection.size = SIZES.find(x => x.id === id);
+            if (type === 'milk') modalSelection.milk = MILKS.find(x => x.id === id);
+            if (type === 'syrup') modalSelection.syrup = SYRUPS.find(x => x.id === id);
+            renderCustomizationButtons();
+            updateModalPrice();
+        }
+
+        function changeModalQty(delta) {
+            modalSelection.qty = Math.max(1, modalSelection.qty + delta);
+            document.getElementById('modal-qty-val').textContent = modalSelection.qty;
+            updateModalPrice();
+        }
+
+        function calculateCurrentModalUnitPrice() {
+            if (!currentModalItem) return 0;
+            if (!currentModalItem.isDrink) return currentModalItem.price;
+
+            let total = currentModalItem.price + modalSelection.size.priceAdd + modalSelection.syrup.priceAdd;
+            if (currentModalItem.hasMilk) {
+                total += modalSelection.milk.priceAdd;
+            }
+            return total;
+        }
+
+        function updateModalPrice() {
+            const unitPrice = calculateCurrentModalUnitPrice();
+            const total = unitPrice * modalSelection.qty;
+            document.getElementById('modal-total-price').textContent = `${total} грн`;
+        }
+
+        function addCustomizedToCart() {
+            if (!currentModalItem) return;
+            const unitPrice = calculateCurrentModalUnitPrice();
+
+            if (currentModalItem.isDrink) {
+                const milkId = currentModalItem.hasMilk ? modalSelection.milk.id : 'none';
+                const cartId = `${currentModalItem.id}-${modalSelection.size.id}-${milkId}-${modalSelection.syrup.id}`;
+                addToCartObject({
+                    cartId,
+                    item: currentModalItem,
+                    size: modalSelection.size,
+                    milk: currentModalItem.hasMilk ? modalSelection.milk : null,
+                    syrup: modalSelection.syrup,
+                    unitPrice,
+                    qty: 1
+                });
+            } else {
+                addToCartObject({
+                    cartId: `${currentModalItem.id}-default`,
+                    item: currentModalItem,
+                    size: null,
+                    milk: null,
+                    syrup: null,
+                    unitPrice,
+                    qty: modalSelection.qty
+                });
+            }
+
+            closeCustomizeModal();
+        }
+
+        // --- ЛОГІКА КОШИКА ---
+        function addToCartObject(newEntry) {
+            const existing = cart.find(c => c.cartId === newEntry.cartId);
+            if (existing) {
+                existing.qty += newEntry.qty;
+            } else {
+                cart.push(newEntry);
+            }
+            updateCartUI();
+        }
+
+        function updateCartQty(cartId, delta) {
+            const idx = cart.findIndex(c => c.cartId === cartId);
+            if (idx === -1) return;
+
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+            updateCartUI();
+            renderCheckoutItems();
+
+            if (cart.length === 0) {
+                closeCheckoutModal();
+            }
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartUI();
+            closeCheckoutModal();
+        }
+
+        function getCartTotals() {
+            const count = cart.reduce((acc, item) => acc + item.qty, 0);
+            const sum = cart.reduce((acc, item) => acc + (item.unitPrice * item.qty), 0);
+            return { count, sum };
+        }
+
+        function updateCartUI() {
+            const { count, sum } = getCartTotals();
+            const bar = document.getElementById('floating-cart-bar');
+
+            if (count > 0) {
+                bar.classList.remove('hidden');
+                document.getElementById('cart-count-badge').textContent = count;
+                document.getElementById('cart-total-bar').textContent = `${sum} грн`;
+            } else {
+                bar.classList.add('hidden');
+            }
+            document.getElementById('checkout-submit-total').textContent = sum;
+        }
+
+        // --- ОФОРМЛЕННЯ ЗАМОВЛЕННЯ ---
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            renderCheckoutItems();
+            document.getElementById('checkout-error').classList.add('hidden');
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        function renderCheckoutItems() {
+            const container = document.getElementById('checkout-items-list');
+            const { sum } = getCartTotals();
+            document.getElementById('checkout-submit-total').textContent = sum;
+
+            container.innerHTML = cart.map(entry => {
+                let details = [];
+                if (entry.size) details.push(entry.size.label.split(' • ')[0]);
+                if (entry.milk && entry.milk.id !== 'regular') details.push(entry.milk.label.toLowerCase() + ' молоко');
+                if (entry.syrup && entry.syrup.id !== 'none') details.push('сироп: ' + entry.syrup.label.toLowerCase());
+
+                return `
+                    <div class="bg-white p-3.5 rounded-2xl shadow-xs border border-cream-200 flex items-center justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-bold text-sm text-espresso-900">${entry.item.name}</div>
+                            ${details.length ? `<div class="text-xs text-espresso-700 mt-0.5">${details.join(' • ')}</div>` : ''}
+                            <div class="text-xs font-extrabold text-caramel-600 mt-1">${entry.unitPrice * entry.qty} грн</div>
+                        </div>
+                        <div class="flex items-center gap-2 bg-cream-100 p-1 rounded-xl border border-cream-200">
+                            <button onclick="updateCartQty('${entry.cartId}', -1)" class="w-7 h-7 rounded-lg bg-white text-espresso-900 font-bold text-sm flex items-center justify-center shadow-2xs active:scale-90">−</button>
+                            <span class="text-xs font-bold w-4 text-center">${entry.qty}</span>
+                            <button onclick="updateCartQty('${entry.cartId}', 1)" class="w-7 h-7 rounded-lg bg-white text-espresso-900 font-bold text-sm flex items-center justify-center shadow-2xs active:scale-90">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCheckoutOptions() {
+            document.getElementById('pickup-time-options').innerHTML = PICKUP_TIMES.map(t => {
+                const active = t === selectedTime;
+                return `
+                    <button type="button" onclick="selectPickupTime('${t}')" class="py-2.5 px-3 rounded-xl text-xs font-semibold border text-center transition ${
+                        active ? 'bg-espresso-900 text-cream-50 border-espresso-900' : 'bg-cream-50 text-espresso-800 border-cream-300 hover:bg-cream-200/60'
+                    }">${t}</button>
+                `;
+            }).join('');
+
+            document.getElementById('payment-options').innerHTML = PAYMENT_METHODS.map(p => {
+                const active = p === selectedPayment;
+                return `
+                    <button type="button" onclick="selectPaymentMethod('${p}')" class="py-2.5 px-3 rounded-xl text-xs font-semibold border text-center transition ${
+                        active ? 'bg-espresso-900 text-cream-50 border-espresso-900' : 'bg-cream-50 text-espresso-800 border-cream-300 hover:bg-cream-200/60'
+                    }">${p}</button>
+                `;
+            }).join('');
+        }
+
+        function selectPickupTime(time) {
+            selectedTime = time;
+            renderCheckoutOptions();
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPayment = method;
+            renderCheckoutOptions();
+        }
+
+        // --- ВІДПРАВКА РЕАЛЬНОГО ЗАМОВЛЕННЯ В TELEGRAM ---
+        async function submitOrder() {
+            const name = document.getElementById('guest-name').value.trim();
+            const contact = document.getElementById('guest-contact').value.trim();
+            const errorEl = document.getElementById('checkout-error');
+            const submitBtn = document.getElementById('btn-submit-order');
+
+            if (!name || !contact) {
+                errorEl.textContent = 'Будь ласка, вкажіть ваше ім’я та контакт для зв’язку.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            errorEl.classList.add('hidden');
+
+            const { sum } = getCartTotals();
+            const orderNum = `#${orderCounter++}`;
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+
+            // Формування чистого українського тексту замовлення без спецсимволів Markdown
+            const itemsLines = cart.map((entry, index) => {
+                let mods = [];
+                if (entry.size) mods.push(entry.size.label.split(' • ')[0]);
+                if (entry.milk && entry.milk.id !== 'regular') mods.push(entry.milk.label);
+                if (entry.syrup && entry.syrup.id !== 'none') mods.push(`сироп ${entry.syrup.label}`);
+                const modText = mods.length ? ` (${mods.join(', ')})` : '';
+                return `${index + 1}. ${entry.item.name}${modText} x ${entry.qty} — ${entry.unitPrice * entry.qty} грн`;
+            }).join('\n');
+
+            const telegramText = [
+                `☕ НОВЕ ПЕРЕДЗАМОВЛЕННЯ ${orderNum}`,
+                `Заклад: Daily Brew`,
+                `👤 Гість: ${name} (${contact})`,
+                `⏰ Час готовності: ${selectedTime}`,
+                ``,
+                `📋 Склад замовлення:`,
+                itemsLines,
+                ``,
+                `💰 Разом: ${sum} грн`,
+                `💳 Оплата: ${selectedPayment}`
+            ].join('\n');
+
+            // Блокуємо кнопку на час відправки
+            submitBtn.disabled = true;
+            const prevBtnHtml = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span>Надсилаємо в Telegram...</span>';
+
+            // Виконуємо реальний запит до Telegram Bot API
+            const tgResult = await sendMessageToTelegram(telegramText);
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = prevBtnHtml;
+
+            // Заповнюємо екран підтвердження
+            document.getElementById('order-number-display').textContent = orderNum;
+            document.getElementById('tg-message-content').textContent = telegramText;
+            document.getElementById('tg-message-time').textContent = timeStr;
+
+            // Відображаємо діагностичний звіт відправки
+            const reportBox = document.getElementById('success-tg-report');
+            const reportTitle = document.getElementById('success-tg-title');
+            const reportDesc = document.getElementById('success-tg-desc');
+            const reportLink = document.getElementById('success-tg-direct-link');
+
+            reportBox.className = 'rounded-2xl p-3.5 border text-xs space-y-2';
+            if (tgResult.mode === 'post-ok') {
+                reportBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+            } else if (tgResult.mode === 'no-cors-fallback') {
+                reportBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+            } else {
+                reportBox.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+            }
+
+            reportTitle.textContent = tgResult.title;
+            reportDesc.textContent = tgResult.detail;
+            reportLink.href = tgResult.directUrl;
+            reportLink.classList.remove('hidden');
+
+            // Скидаємо статус бариста та запускаємо таймер
+            resetGuestStatusUI();
+            startCountdown(selectedTime);
+
+            // Перемикаємо екрани
+            closeCheckoutModal();
+            document.getElementById('success-screen').classList.remove('hidden');
+
+            // Очищаємо кошик
+            cart = [];
+            updateCartUI();
+        }
+
+        function resetGuestStatusUI() {
+            document.getElementById('guest-status-icon').textContent = '⏳';
+            document.getElementById('guest-status-icon').className = 'w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto mb-3';
+            document.getElementById('guest-status-title').textContent = 'Замовлення передано!';
+            document.getElementById('guest-status-subtitle').textContent = 'Очікуємо підтвердження від бариста';
+            
+            const acceptBtn = document.getElementById('btn-barista-accept');
+            acceptBtn.disabled = false;
+            acceptBtn.classList.remove('opacity-60');
+            acceptBtn.textContent = '👨‍🍳 Прийняти в роботу';
+        }
+
+        function baristaAction(status) {
+            const iconEl = document.getElementById('guest-status-icon');
+            const titleEl = document.getElementById('guest-status-title');
+            const subEl = document.getElementById('guest-status-subtitle');
+            const acceptBtn = document.getElementById('btn-barista-accept');
+
+            if (status === 'accepted') {
+                iconEl.textContent = '👨‍🍳';
+                iconEl.className = 'w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-3xl mx-auto mb-3';
+                titleEl.textContent = 'Бариста вже готує вашу каву!';
+                subEl.textContent = 'Замовлення прийнято в роботу';
+                acceptBtn.textContent = '✓ Прийнято';
+                acceptBtn.classList.add('opacity-60');
+            } else if (status === 'ready') {
+                iconEl.textContent = '🎉';
+                iconEl.className = 'w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3';
+                titleEl.textContent = 'Ваше замовлення готове!';
+                subEl.textContent = 'Можна забирати на барі без черги ☕';
+                clearInterval(timerInterval);
+                document.getElementById('countdown-timer').textContent = 'ГОТОВО';
+            }
+        }
+
+        function startCountdown(pickupOption) {
+            clearInterval(timerInterval);
+            let minutes = 7;
+            if (pickupOption.includes('10')) minutes = 10;
+            if (pickupOption.includes('15')) minutes = 15;
+            if (pickupOption.includes('20')) minutes = 20;
+
+            let totalSeconds = minutes * 60;
+            const display = document.getElementById('countdown-timer');
+
+            const tick = () => {
+                const m = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+                const s = String(totalSeconds % 60).padStart(2, '0');
+                display.textContent = `${m}:${s}`;
+                if (totalSeconds > 0) totalSeconds--;
+                else clearInterval(timerInterval);
+            };
+            tick();
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        function resetToMenu() {
+            clearInterval(timerInterval);
+            document.getElementById('success-screen').classList.add('hidden');
+        }
+    </script>
 </body>
 </html>
+```
