@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -221,7 +220,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <div class="text-xs font-bold text-sky-900">Перевірка бота Jeni Room</div>
-                            <div class="text-[11px] text-sky-700">Chat ID: <span class="font-mono font-semibold">635120931</span></div>
+                            <div class="text-[11px] text-sky-700">Канал сервера: <span class="font-mono font-semibold">/api/order</span></div>
                         </div>
                         <button type="button" onclick="sendTestTelegramMessage()" id="btn-test-tg" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition active:scale-95 shrink-0">
                             Тест зв'язку з Telegram
@@ -232,9 +231,6 @@
                     <div id="tg-diagnostic-box" class="hidden rounded-xl p-3 text-xs space-y-2 border">
                         <div id="tg-diagnostic-status" class="font-bold"></div>
                         <div id="tg-diagnostic-detail" class="text-[11px] leading-relaxed break-words font-mono"></div>
-                        <a id="tg-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 transition">
-                            <span>Відкрити пряме посилання відправки в новій вкладці ↗</span>
-                        </a>
                     </div>
                 </div>
 
@@ -266,16 +262,13 @@
                     </div>
                 </div>
 
-                <!-- БЛОК РЕАЛЬНОГО СТАТУСУ ВІДПРАВКИ В TELEGRAM API -->
+                <!-- БЛОК РЕАЛЬНОГО СТАТУСУ ВІДПРАВКИ ЧЕРЕЗ СЕРВЕР -->
                 <div id="success-tg-report" class="rounded-2xl p-3.5 border text-xs space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold" id="success-tg-title">Статус Telegram Bot API</span>
-                        <span class="text-[10px] font-mono opacity-75">Chat: 635120931</span>
+                        <span class="font-bold" id="success-tg-title">Статус серверної відправки</span>
+                        <span class="text-[10px] font-mono opacity-75">Endpoint: /api/order</span>
                     </div>
                     <p id="success-tg-desc" class="text-[11px] leading-relaxed break-words"></p>
-                    <a id="success-tg-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 text-white text-[11px] font-bold hover:bg-sky-700 transition">
-                        <span>Відкрити пряме посилання відправки в новій вкладці ↗</span>
-                    </a>
                 </div>
 
                 <!-- ІНТЕРАКТИВНЕ ВІКНО ПЕРЕГЛЯДУ ПОВІДОМЛЕННЯ ТА СИМУЛЯЦІЇ БАРИСТА -->
@@ -297,7 +290,7 @@
                             <div class="text-[10px] text-slate-400 text-right pt-1" id="tg-message-time">19:25</div>
                         </div>
 
-                        <!-- Кнопки симуляції реакції бариста -->
+                        <!-- Кнопки симуляції реакції бариста (у реальному Telegram працюють через /api/webhook) -->
                         <div class="grid grid-cols-2 gap-1.5">
                             <button onclick="baristaAction('accepted')" id="btn-barista-accept" class="py-2 px-2.5 rounded-xl bg-[#517DA2]/90 hover:bg-[#517DA2] text-white text-xs font-semibold text-center transition active:scale-95 shadow-xs">
                                 👨‍🍳 Прийняти в роботу
@@ -324,7 +317,7 @@
                         <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl">🤖</div>
                         <div>
                             <h3 class="font-bold text-sm text-espresso-900">Діагностика Telegram-бота</h3>
-                            <p class="text-xs text-espresso-700">Бот: Jeni Room • ID: 635120931</p>
+                            <p class="text-xs text-espresso-700">Бот: Jeni Room • Через Vercel API</p>
                         </div>
                     </div>
                     <button onclick="closeTelegramTestPanel()" class="p-2 rounded-full bg-cream-200 text-espresso-900">
@@ -333,7 +326,7 @@
                 </div>
 
                 <p class="text-xs text-espresso-700 leading-relaxed">
-                    Натисніть кнопку нижче, щоб відправити тестове повідомлення у ваш Telegram і перевірити, чи не блокує браузер вихідні запити з вікна Preview.
+                    Натисніть кнопку нижче, щоб відправити тестове повідомлення через серверний маршрут <span class="font-mono font-semibold">/api/order</span> у Telegram і перевірити підключення бота.
                 </p>
 
                 <button onclick="runQuickHeaderTest()" id="btn-quick-header-test" class="w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
@@ -343,9 +336,6 @@
                 <div id="quick-tg-result" class="hidden rounded-2xl p-3.5 text-xs space-y-2 border">
                     <div id="quick-tg-result-title" class="font-bold"></div>
                     <div id="quick-tg-result-body" class="text-[11px] font-mono break-words leading-relaxed"></div>
-                    <a id="quick-tg-result-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-semibold">
-                        <span>Відкрити пряме посилання відправки в новій вкладці ↗</span>
-                    </a>
                 </div>
             </div>
         </div>
@@ -353,10 +343,8 @@
     </div>
 
     <script>
-        // --- КОНФІГУРАЦІЯ TELEGRAM BOT API ---
-        const TG_BOT_TOKEN = '9241314896:AAHR_agRgNVF7CliwhYUB03nNO2Dw-ztjXg';
-        const TG_CHAT_ID = '635120931';
-        const TG_API_BASE = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`;
+        // --- СЕРВЕРНИЙ МАРШРУТ ВІДПРАВКИ НА VERCEL (БЕЗ ТОКЕНА У БРАУЗЕРІ) ---
+        const ORDER_API_ENDPOINT = '/api/order';
 
         // --- ДАНІ МЕНЮ КАВ'ЯРНІ ---
         const MENU_DATA = [
@@ -429,20 +417,16 @@
             renderCheckoutOptions();
         });
 
-        // --- УНІВЕРСАЛЬНА ФУНКЦІЯ ВІДПРАВКИ В TELEGRAM З РЕЗЕРВНИМ МЕХАНІЗМОМ ---
-        async function sendMessageToTelegram(plainTextMessage) {
-            const encodedText = encodeURIComponent(plainTextMessage);
-            const directGetUrl = `${TG_API_BASE}?chat_id=${TG_CHAT_ID}&text=${encodedText}`;
-
-            // Спроба 1: Стандартний POST-запит до Telegram Bot API
+        // --- ВІДПРАВКА ЧЕРЕЗ СЕРВЕРНИЙ МАРШРУТ /api/order ---
+        async function sendMessageToTelegram(plainTextMessage, orderId = 'test') {
             try {
-                const response = await fetch(TG_API_BASE, {
+                const response = await fetch(ORDER_API_ENDPOINT, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        chat_id: TG_CHAT_ID,
+                        orderId,
                         text: plainTextMessage
                     })
                 });
@@ -454,43 +438,23 @@
                         success: true,
                         mode: 'post-ok',
                         title: '✅ Повідомлення успішно доставлено в Telegram!',
-                        detail: `Telegram API підтвердив отримання (message_id: ${data.result?.message_id || 'OK'}). Перевірте чат із ботом Jeni Room.`,
-                        directUrl: directGetUrl
-                    };
-                } else {
-                    // Telegram API відповів, але повернув помилку (наприклад, chat not found або Unauthorized)
-                    return {
-                        success: false,
-                        mode: 'api-error',
-                        title: `⚠️ Помилка Telegram API (${data.error_code || response.status})`,
-                        detail: `Відповідь сервера: ${data.description || 'Невідома помилка API'}. Переконайтеся, що ви натиснули /start у боті Jeni Room.`,
-                        directUrl: directGetUrl
+                        detail: `Сервер відправив замовлення та додав кнопки бариста (message_id: ${data.messageId || 'OK'}).`
                     };
                 }
-            } catch (postError) {
-                // Спроба 2: Резервний запит у режимі no-cors / Image ping (якщо iframe блокує читання CORS-відповіді)
-                try {
-                    await fetch(directGetUrl, { mode: 'no-cors' });
-                    // Додатково дублюємо через Image beacon для максимальної сумісності з мобільними WebView
-                    const pingImg = new Image();
-                    pingImg.src = directGetUrl;
 
-                    return {
-                        success: true,
-                        mode: 'no-cors-fallback',
-                        title: '📨 Запит відправлено через резервний канал (no-cors)',
-                        detail: `Прямий POST заблоковано політикою iframe (${postError.message}), тому спрацював резервний GET-запит. Якщо повідомлення не з'явилося в Telegram за 3 секунди — натисніть кнопку нижче.`,
-                        directUrl: directGetUrl
-                    };
-                } catch (fallbackError) {
-                    return {
-                        success: false,
-                        mode: 'blocked',
-                        title: '🚫 Браузер заблокував мережевий запит із Preview',
-                        detail: `Помилка мережі: ${postError.message}. Це відбувається через сувору пісочницю (sandbox) вбудованого прев'ю. Натисніть кнопку нижче, щоб відправити запит напряму.`,
-                        directUrl: directGetUrl
-                    };
-                }
+                return {
+                    success: false,
+                    mode: 'api-error',
+                    title: `⚠️ Помилка сервера або Telegram API (${response.status})`,
+                    detail: data.error || 'Перевірте змінні BOT_TOKEN і CHAT_ID у налаштуваннях Vercel.'
+                };
+            } catch (err) {
+                return {
+                    success: false,
+                    mode: 'blocked',
+                    title: '🚫 Не вдалося звернутися до /api/order',
+                    detail: `Помилка мережі: ${err.message}. Переконайтеся, що проєкт розгорнуто на Vercel разом із папкою api/.`
+                };
             }
         }
 
@@ -500,30 +464,25 @@
             const box = document.getElementById('tg-diagnostic-box');
             const statusEl = document.getElementById('tg-diagnostic-status');
             const detailEl = document.getElementById('tg-diagnostic-detail');
-            const linkEl = document.getElementById('tg-fallback-link');
 
             btn.disabled = true;
             btn.textContent = 'Відправка...';
 
             const nowStr = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const testText = `🔔 ТЕСТ ЗВ'ЯЗКУ — Daily Brew\n✅ Бот Jeni Room підключено!\n🕒 Час перевірки: ${nowStr}\n📍 Заклад: Daily Brew (вул. Центральна, 14)`;
+            const testText = `🔔 ТЕСТ ЗВ'ЯЗКУ — Daily Brew\n✅ Бот Jeni Room підключено через /api/order!\n🕒 Час перевірки: ${nowStr}\n📍 Заклад: Daily Brew (вул. Центральна, 14)`;
 
-            const result = await sendMessageToTelegram(testText);
+            const result = await sendMessageToTelegram(testText, 'test');
 
             box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-red-50', 'border-red-200', 'text-red-900');
 
             if (result.mode === 'post-ok') {
                 box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-            } else if (result.mode === 'no-cors-fallback') {
-                box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
             } else {
                 box.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
             }
 
             statusEl.textContent = result.title;
             detailEl.textContent = result.detail;
-            linkEl.href = result.directUrl;
-            linkEl.classList.remove('hidden');
 
             btn.disabled = false;
             btn.textContent = "Тест зв'язку з Telegram";
@@ -543,30 +502,25 @@
             const resBox = document.getElementById('quick-tg-result');
             const titleEl = document.getElementById('quick-tg-result-title');
             const bodyEl = document.getElementById('quick-tg-result-body');
-            const linkEl = document.getElementById('quick-tg-result-link');
 
             btn.disabled = true;
-            btn.textContent = 'Надсилаємо запит до Telegram...';
+            btn.textContent = 'Надсилаємо запит до /api/order...';
 
             const nowStr = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             const testText = `☕ ТЕСТОВИЙ СИГНАЛ — Daily Brew\nБот Jeni Room готовий приймати замовлення!\nЧас: ${nowStr}`;
 
-            const result = await sendMessageToTelegram(testText);
+            const result = await sendMessageToTelegram(testText, 'header-test');
 
-            resBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-red-50', 'border-red-200', 'text-red-900');
+            resBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-red-50', 'border-red-200', 'text-red-900');
 
             if (result.mode === 'post-ok') {
                 resBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-            } else if (result.mode === 'no-cors-fallback') {
-                resBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
             } else {
                 resBox.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
             }
 
             titleEl.textContent = result.title;
             bodyEl.textContent = result.detail;
-            linkEl.href = result.directUrl;
-            linkEl.classList.remove('hidden');
 
             btn.disabled = false;
             btn.textContent = 'Надіслати тестове повідомлення зараз';
@@ -901,7 +855,7 @@
             renderCheckoutOptions();
         }
 
-        // --- ВІДПРАВКА РЕАЛЬНОГО ЗАМОВЛЕННЯ В TELEGRAM ---
+        // --- ВІДПРАВКА РЕАЛЬНОГО ЗАМОВЛЕННЯ ЧЕРЕЗ /api/order ---
         async function submitOrder() {
             const name = document.getElementById('guest-name').value.trim();
             const contact = document.getElementById('guest-contact').value.trim();
@@ -916,11 +870,11 @@
             errorEl.classList.add('hidden');
 
             const { sum } = getCartTotals();
-            const orderNum = `#${orderCounter++}`;
+            const currentId = orderCounter++;
+            const orderNum = `#${currentId}`;
             const now = new Date();
             const timeStr = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
 
-            // Формування чистого українського тексту замовлення без спецсимволів Markdown
             const itemsLines = cart.map((entry, index) => {
                 let mods = [];
                 if (entry.size) mods.push(entry.size.label.split(' • ')[0]);
@@ -943,51 +897,39 @@
                 `💳 Оплата: ${selectedPayment}`
             ].join('\n');
 
-            // Блокуємо кнопку на час відправки
             submitBtn.disabled = true;
             const prevBtnHtml = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<span>Надсилаємо в Telegram...</span>';
+            submitBtn.innerHTML = '<span>Надсилаємо баристі...</span>';
 
-            // Виконуємо реальний запит до Telegram Bot API
-            const tgResult = await sendMessageToTelegram(telegramText);
+            const tgResult = await sendMessageToTelegram(telegramText, currentId);
 
             submitBtn.disabled = false;
             submitBtn.innerHTML = prevBtnHtml;
 
-            // Заповнюємо екран підтвердження
             document.getElementById('order-number-display').textContent = orderNum;
             document.getElementById('tg-message-content').textContent = telegramText;
             document.getElementById('tg-message-time').textContent = timeStr;
 
-            // Відображаємо діагностичний звіт відправки
             const reportBox = document.getElementById('success-tg-report');
             const reportTitle = document.getElementById('success-tg-title');
             const reportDesc = document.getElementById('success-tg-desc');
-            const reportLink = document.getElementById('success-tg-direct-link');
 
             reportBox.className = 'rounded-2xl p-3.5 border text-xs space-y-2';
             if (tgResult.mode === 'post-ok') {
                 reportBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-            } else if (tgResult.mode === 'no-cors-fallback') {
-                reportBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
             } else {
                 reportBox.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
             }
 
             reportTitle.textContent = tgResult.title;
             reportDesc.textContent = tgResult.detail;
-            reportLink.href = tgResult.directUrl;
-            reportLink.classList.remove('hidden');
 
-            // Скидаємо статус бариста та запускаємо таймер
             resetGuestStatusUI();
             startCountdown(selectedTime);
 
-            // Перемикаємо екрани
             closeCheckoutModal();
             document.getElementById('success-screen').classList.remove('hidden');
 
-            // Очищаємо кошик
             cart = [];
             updateCartUI();
         }
@@ -1024,6 +966,12 @@
                 subEl.textContent = 'Можна забирати на барі без черги ☕';
                 clearInterval(timerInterval);
                 document.getElementById('countdown-timer').textContent = 'ГОТОВО';
+            } else if (status === 'rejected') {
+                iconEl.textContent = '❌';
+                iconEl.className = 'w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-3xl mx-auto mb-3';
+                titleEl.textContent = 'На жаль, замовлення відхилено';
+                subEl.textContent = 'Уточніть деталі у бариста або оформте інше замовлення';
+                clearInterval(timerInterval);
             }
         }
 
@@ -1055,4 +1003,3 @@
     </script>
 </body>
 </html>
-```
