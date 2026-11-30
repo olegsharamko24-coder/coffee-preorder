@@ -26,7 +26,10 @@ export default async function handler(req, res) {
       reply_markup: {
         inline_keyboard: [
           [
-            { text: "👨‍🍳 Прийняти в роботу", callback_data: `accept:${safeOrderId}` },
+            { text: "👨‍🍳 Прийняти", callback_data: `accept:${safeOrderId}` },
+            { text: "❌ Відмовити", callback_data: `reject:${safeOrderId}` }
+          ],
+          [
             { text: "🔔 Готово до видачі", callback_data: `ready:${safeOrderId}` }
           ]
         ]
