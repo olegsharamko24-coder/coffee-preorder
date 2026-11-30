@@ -17,6 +17,7 @@ export default async function handler(req, res) {
   const messageId = msg?.message_id;
   const originalText = msg?.text || "";
   const baristaName = callback.from?.first_name || callback.from?.username || "Бариста";
+  const orderId = data.includes(":") ? data.split(":")[1] : "";
 
   let statusLabel = "";
   let toastText = "";
@@ -24,9 +25,12 @@ export default async function handler(req, res) {
   if (data.startsWith("accept:")) {
     statusLabel = `👨‍🍳 ПРИЙНЯТО В РОБОТУ (${baristaName})`;
     toastText = "Замовлення прийнято в роботу";
+  } else if (data.startsWith("reject:")) {
+    statusLabel = `❌ ВІДМОВЛЕНО У ВИКОНАННІ (${baristaName})`;
+    toastText = "Замовлення відхилено";
   } else if (data.startsWith("ready:")) {
     statusLabel = `🔔 ГОТОВО ДО ВИДАЧІ (${baristaName})`;
-    toastText = "Позначено як готове до видачі";
+    toastText = "Замовлення готове до видачі";
   } else {
     await fetch(`https://api.telegram.org/bot${botToken}/answerCallbackQuery`, {
       method: "POST",
@@ -50,8 +54,11 @@ export default async function handler(req, res) {
         reply_markup: {
           inline_keyboard: [
             [
-              { text: "👨‍🍳 Прийняти в роботу", callback_data: data.replace(/^[^:]+:/, "accept:") },
-              { text: "🔔 Готово до видачі", callback_data: data.replace(/^[^:]+:/, "ready:") }
+              { text: "👨‍🍳 Прийняти", callback_data: `accept:${orderId}` },
+              { text: "❌ Відмовити", callback_data: `reject:${orderId}` }
+            ],
+            [
+              { text: "🔔 Готово до видачі", callback_data: `ready:${orderId}` }
             ]
           ]
         }
